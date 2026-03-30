@@ -1,0 +1,215 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+/* ================================================
+   CUSTOM BASE STYLES
+   ================================================ */
+
+@layer base {
+    /* Smooth scrolling untuk seluruh halaman */
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* Default body styling */
+    body {
+        @apply antialiased;
+    }
+
+    /* Custom selection color */
+    ::selection {
+        @apply bg-blue-600 text-white;
+    }
+
+    /* Dark mode selection color */
+    .dark ::selection {
+        @apply bg-purple-600 text-white;
+    }
+}
+
+/* ================================================
+   CUSTOM SCROLLBAR STYLES
+   ================================================ */
+
+@layer utilities {
+    /* Custom scrollbar untuk browser webkit (Chrome, Safari, Edge) */
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+        @apply bg-transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        @apply bg-gray-300 dark:bg-gray-600 rounded-full;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        @apply bg-gray-400 dark:bg-gray-500;
+    }
+
+    /* Hide scrollbar tapi tetap bisa scroll */
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+/* ================================================
+   SMOOTH TRANSITIONS
+   ================================================ */
+
+@layer components {
+    /* Smooth transition untuk semua elemen interaktif */
+    .smooth-transition {
+        @apply transition-all duration-300 ease-in-out;
+    }
+
+    /* Glass morphism effect */
+    .glass {
+        @apply bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl;
+    }
+
+    /* Gradient text */
+    .gradient-text {
+        @apply text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400;
+    }
+
+    /* Card dengan shadow yang bagus */
+    .card {
+        @apply bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700;
+    }
+}
+
+/* ================================================
+   ANIMATIONS
+   ================================================ */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-10px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(10px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0.95);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Apply animation classes */
+.animate-fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.animate-slide-down {
+    animation: slideDown 0.3s ease-out;
+}
+
+.animate-slide-up {
+    animation: slideUp 0.3s ease-out;
+}
+
+.animate-scale-in {
+    animation: scaleIn 0.2s ease-out;
+}
+
+/* ================================================
+   DARK MODE TRANSITIONS
+   ================================================ */
+
+/* Smooth transition ketika toggle dark mode */
+* {
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 200ms;
+}
+
+/* Exclude transition untuk elemen tertentu */
+.no-transition,
+.no-transition * {
+    transition: none !important;
+}
+
+/* ================================================
+   LOADING STATES
+   ================================================ */
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.loading-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ================================================
+   FOCUS STYLES
+   ================================================ */
+
+/* Custom focus ring yang lebih bagus */
+.focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900;
+}
+
+/* ================================================
+   PRINT STYLES
+   ================================================ */
+
+@media print {
+    /* Hide unnecessary elements when printing */
+    .no-print {
+        display: none !important;
+    }
+
+    /* Ensure content is visible in print */
+    .dark {
+        color-scheme: light;
+    }
+
+    body {
+        @apply bg-white text-black;
+    }
+}
