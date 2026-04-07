@@ -17,8 +17,7 @@ class UserSeeder extends Seeder
         User::create([
             'name' => 'Administrator',
             'email' => 'admin@ningrat.net',
-            'password' => Hash::make('password123'), // Ganti dengan password aman
-            // 'role' => 'admin', // Aktifkan jika nanti sudah ada kolom role
+            'password' => Hash::make('password123'),
         ]);
 
         // 2. Akun HRD
