@@ -41,7 +41,7 @@ export default function Authenticated({ header, children }) {
                 <div className="flex items-center justify-center h-16 border-b border-gray-200 dark:border-gray-700 bg-indigo-600 dark:bg-gray-900">
                     <Link href="/" className="flex items-center gap-2 text-white">
                         <ApplicationLogo className="block h-8 w-auto fill-current text-white" />
-                        <span className="text-xl font-bold">Ningrat HR</span>
+                        <span className="text-xl font-bold">NingratNet HR</span>
                     </Link>
                 </div>
 

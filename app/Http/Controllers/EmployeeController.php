@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Employee;
 use App\Models\Shift;
+use App\Models\Holiday;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -11,15 +12,23 @@ use Inertia\Inertia;
 class EmployeeController extends Controller
 {
     /**
-     * Menampilkan daftar karyawan.
+     * Menampilkan daftar semua karyawan
      */
     public function index()
     {
-        // Ambil data karyawan beserta relasi shift, urutkan terbaru
-        // Map untuk menambahkan photo_url agar bisa diakses di frontend
-        $employees = Employee::with('shift')->latest()->get()->map(function ($employee) {
+        $employees = Employee::with('shift')->get()->map(function ($employee) {
             return [
-                ...$employee->toArray(),
+                'id' => $employee->id,
+                'code' => $employee->code,
+                'name' => $employee->name,
+                'rfid_tag' => $employee->rfid_tag,
+                'position' => $employee->position,
+                'department' => $employee->department,
+                'base_salary' => $employee->base_salary,
+                'leave_quota' => $employee->leave_quota, // Menampilkan sisa jatah cuti
+                'is_active' => $employee->is_active,
+                'can_work_on_holidays' => $employee->can_work_on_holidays,
+                'shift' => $employee->shift,
                 'photo_url' => $employee->photo ? asset('storage/' . $employee->photo) : null,
             ];
         });
@@ -30,119 +39,135 @@ class EmployeeController extends Controller
     }
 
     /**
-     * Menampilkan Form Tambah Karyawan.
+     * Menampilkan form tambah karyawan baru
      */
     public function create()
     {
-        // Ambil semua shift untuk dropdown pilihan di form
         $shifts = Shift::all();
-
+        // Ambil data hari libur agar bisa dipilih HRD (diurutkan dari yang terdekat)
+        $holidays = Holiday::orderBy('holiday_date', 'asc')->get(); 
+        
         return Inertia::render('Employees/Create', [
-            'shifts' => $shifts
+            'shifts' => $shifts,
+            'holidays' => $holidays // Kirim ke frontend untuk list checkbox
         ]);
     }
 
     /**
-     * Menyimpan data karyawan baru.
+     * Menyimpan data karyawan baru ke database
      */
     public function store(Request $request)
     {
-        // Validasi Input
         $request->validate([
             'name' => 'required|string|max:255',
-            'code' => 'required|string|unique:employees,code',
-            'rfid_tag' => 'nullable|string|unique:employees,rfid_tag',
-            'shift_id' => 'required|exists:shifts,id',
+            'code' => 'required|string|max:50|unique:employees',
+            'rfid_tag' => 'nullable|string|unique:employees',
+            'shift_id' => 'nullable|exists:shifts,id',
             'position' => 'nullable|string',
             'department' => 'nullable|string',
-            'base_salary' => 'required|numeric|min:0', // Validasi Gaji Pokok (Penting untuk Payroll)
-            'photo' => 'nullable|image|max:2048', // Validasi Foto (Max 2MB)
+            'base_salary' => 'required|numeric|min:0', 
+            'leave_quota' => 'required|integer|min:0', // Validasi jatah cuti
+            'photo' => 'nullable|image|max:2048', 
             'is_active' => 'boolean',
+            'can_work_on_holidays' => 'boolean',
+            'assigned_holidays' => 'nullable|array', // Validasi array tanggal merah
         ]);
 
-        // Ambil semua data request kecuali foto (karena akan diproses khusus)
         $data = $request->except('photo');
+        
+        // Atur nilai default jika tidak dikirim (checkbox off)
+        $data['is_active'] = $request->input('is_active', true);
+        $data['can_work_on_holidays'] = $request->input('can_work_on_holidays', false);
+        $data['leave_quota'] = $request->input('leave_quota', 0);
+        
+        // Simpan array tanggal merah (jika bukan teknisi, paksa menjadi array kosong)
+        $data['assigned_holidays'] = $data['can_work_on_holidays'] ? $request->input('assigned_holidays', []) : [];
 
-        // Handle Upload Foto
+        // Handle upload foto profil
         if ($request->hasFile('photo')) {
-            // Simpan di folder storage/app/public/employees
-            $path = $request->file('photo')->store('employees', 'public');
+            $path = $request->file('photo')->store('photos', 'public');
             $data['photo'] = $path;
         }
 
-        // Set default is_active jika tidak dikirim dari frontend
-        $data['is_active'] = $request->input('is_active', true);
-
-        // Simpan ke Database
         Employee::create($data);
 
         return redirect()->route('employees.index')->with('success', 'Karyawan berhasil ditambahkan.');
     }
 
     /**
-     * Menampilkan Form Edit Karyawan.
+     * Menampilkan form edit karyawan
      */
     public function edit(Employee $employee)
     {
         $shifts = Shift::all();
+        // Ambil data hari libur
+        $holidays = Holiday::orderBy('holiday_date', 'asc')->get();
 
         return Inertia::render('Employees/Edit', [
             'employee' => $employee,
             'shifts' => $shifts,
-            // Kirim URL foto lama untuk preview di form edit
+            'holidays' => $holidays, // Kirim ke frontend
             'photo_url' => $employee->photo ? asset('storage/' . $employee->photo) : null,
         ]);
     }
 
     /**
-     * Update data karyawan.
+     * Memperbarui data karyawan di database
      */
     public function update(Request $request, Employee $employee)
     {
-        // Validasi (Perhatikan unique rule mengecualikan ID karyawan ini sendiri)
         $request->validate([
             'name' => 'required|string|max:255',
-            'code' => 'required|string|unique:employees,code,' . $employee->id,
+            // Pengecualian validasi unique untuk ID karyawan yang sedang diedit
+            'code' => 'required|string|max:50|unique:employees,code,' . $employee->id,
             'rfid_tag' => 'nullable|string|unique:employees,rfid_tag,' . $employee->id,
-            'shift_id' => 'required|exists:shifts,id',
+            'shift_id' => 'nullable|exists:shifts,id',
             'position' => 'nullable|string',
             'department' => 'nullable|string',
-            'base_salary' => 'required|numeric|min:0', // Update Gaji Pokok
+            'base_salary' => 'required|numeric|min:0',
+            'leave_quota' => 'required|integer|min:0', // Validasi jatah cuti
             'photo' => 'nullable|image|max:2048',
             'is_active' => 'boolean',
+            'can_work_on_holidays' => 'boolean',
+            'assigned_holidays' => 'nullable|array', // Validasi array tanggal merah
         ]);
 
         $data = $request->except('photo');
+        
+        $data['is_active'] = $request->input('is_active', true);
+        $data['can_work_on_holidays'] = $request->input('can_work_on_holidays', false);
+        $data['leave_quota'] = $request->input('leave_quota', 0);
+        
+        // Update array tanggal merah (jika checkbox dimatikan, bersihkan array-nya)
+        $data['assigned_holidays'] = $data['can_work_on_holidays'] ? $request->input('assigned_holidays', []) : [];
 
-        // Handle Update Foto
+        // Handle update foto profil
         if ($request->hasFile('photo')) {
-            // Hapus foto lama dari storage jika ada
+            // Hapus foto lama jika ada
             if ($employee->photo) {
                 Storage::disk('public')->delete($employee->photo);
             }
-            // Upload foto baru
-            $path = $request->file('photo')->store('employees', 'public');
+            $path = $request->file('photo')->store('photos', 'public');
             $data['photo'] = $path;
         }
 
-        // Update data di Database
         $employee->update($data);
 
-        return redirect()->route('employees.index')->with('success', 'Data karyawan diperbarui.');
+        return redirect()->route('employees.index')->with('success', 'Data karyawan berhasil diperbarui.');
     }
 
     /**
-     * Hapus karyawan.
+     * Menghapus data karyawan dari database
      */
     public function destroy(Employee $employee)
     {
-        // Hapus file foto dari storage sebelum hapus record database agar tidak jadi sampah
+        // Hapus foto dari storage jika karyawan ini memiliki foto
         if ($employee->photo) {
             Storage::disk('public')->delete($employee->photo);
         }
-
+        
         $employee->delete();
-
-        return redirect()->back()->with('success', 'Karyawan dihapus.');
+        
+        return redirect()->route('employees.index')->with('success', 'Karyawan berhasil dihapus.');
     }
 }

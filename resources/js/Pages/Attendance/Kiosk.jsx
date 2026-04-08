@@ -202,18 +202,18 @@ export default function Kiosk({ companyName, companyLogo }) {
         .k-date-pill svg { width: 14px; height: 14px; color: #ff9500; flex-shrink: 0; }
 
         /* Tap zone */
-        .k-tap { width: 100%; max-width: 310px; border-radius: 22px; }
+        .k-tap { width: 100%; max-width: 340px; border-radius: 22px; }
         .k-tap-inner {
             background: rgba(255,255,255,.03);
             border: 1.5px solid rgba(255,107,0,.22); border-radius: 22px;
-            padding: 28px 24px; display: flex; flex-direction: column;
-            align-items: center; gap: 14px; text-align: center;
+            padding: 36px 28px; display: flex; flex-direction: column;
+            align-items: center; gap: 20px; text-align: center;
             backdrop-filter: blur(12px); transition: all .4s;
         }
         .k-tap.success .k-tap-inner { border-color: rgba(34,197,94,.5); background: rgba(34,197,94,.05); }
         .k-tap.error   .k-tap-inner { border-color: rgba(239,68,68,.5);  background: rgba(239,68,68,.05); }
 
-        .k-ring-wrap { position: relative; width: 90px; height: 90px; }
+        .k-ring-wrap { position: relative; width: 130px; height: 130px; }
         .k-ring {
             position: absolute; inset: 0; border: 2px solid rgba(255,107,0,.3);
             border-radius: 50%; animation: ringOut 2.5s ease-out infinite;
@@ -226,30 +226,30 @@ export default function Kiosk({ companyName, companyLogo }) {
         }
         .k-ring-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
         .k-ring-icon {
-            width: 62px; height: 62px;
+            width: 90px; height: 90px;
             background: linear-gradient(135deg, #ff6b00, #ff9500); border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 0 28px rgba(255,107,0,.55), inset 0 1px 0 rgba(255,255,255,.2);
+            box-shadow: 0 0 36px rgba(255,107,0,.55), inset 0 1px 0 rgba(255,255,255,.2);
         }
-        .k-ring-icon svg { width: 28px; height: 28px; }
+        .k-ring-icon svg { width: 44px; height: 44px; }
         .k-tap-lbl {
-            font-size: .95rem; font-weight: 800; letter-spacing: 1.5px;
+            font-size: 1.75rem; font-weight: 800; letter-spacing: 2px;
             color: #fff; text-transform: uppercase;
         }
         .k-tap-sub {
-            font-size: .72rem; color: rgba(255,255,255,.38);
+            font-size: 1rem; color: rgba(255,255,255,.55);
             animation: subFade 2.2s ease-in-out infinite;
         }
         @keyframes subFade { 0%,100%{opacity:.38} 50%{opacity:.72} }
         .k-status-icon {
-            width: 76px; height: 76px; border-radius: 50%;
+            width: 110px; height: 110px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             animation: popIn .38s cubic-bezier(.34,1.56,.64,1);
         }
         @keyframes popIn { from{transform:scale(.4);opacity:0} to{transform:scale(1);opacity:1} }
-        .k-status-icon.success { background: linear-gradient(135deg,#16a34a,#22c55e); box-shadow: 0 0 28px rgba(34,197,94,.45); }
-        .k-status-icon.error   { background: linear-gradient(135deg,#dc2626,#ef4444); box-shadow: 0 0 28px rgba(239,68,68,.45); }
-        .k-status-icon svg { width: 34px; height: 34px; }
+        .k-status-icon.success { background: linear-gradient(135deg,#16a34a,#22c55e); box-shadow: 0 0 40px rgba(34,197,94,.5); }
+        .k-status-icon.error   { background: linear-gradient(135deg,#dc2626,#ef4444); box-shadow: 0 0 40px rgba(239,68,68,.5); }
+        .k-status-icon svg { width: 52px; height: 52px; }
 
         /* RIGHT: Wide ID Card */
         .k-right {
@@ -449,6 +449,45 @@ export default function Kiosk({ companyName, companyLogo }) {
             letter-spacing: 1px; animation: subFade 2s infinite;
         }
 
+        /* Error Popup Overlay */
+        .k-error-popup {
+            position: fixed; inset: 0; z-index: 60;
+            background: rgba(0,0,0,.82); backdrop-filter: blur(20px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            animation: fadeInPop .25s ease;
+        }
+        @keyframes fadeInPop { from{opacity:0} to{opacity:1} }
+        .k-error-box {
+            background: #1a1a1a;
+            border: 2px solid rgba(239,68,68,.45);
+            border-radius: 32px;
+            padding: 60px 72px;
+            display: flex; flex-direction: column; align-items: center; gap: 22px;
+            box-shadow: 0 0 80px rgba(239,68,68,.25), 0 40px 80px rgba(0,0,0,.6);
+            animation: popIn .35s cubic-bezier(.34,1.56,.64,1);
+            max-width: 560px; width: 90%;
+        }
+        .k-error-popup-icon {
+            width: 130px; height: 130px; border-radius: 50%;
+            background: linear-gradient(135deg,#dc2626,#ef4444);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 60px rgba(239,68,68,.5);
+        }
+        .k-error-popup-icon svg { width: 65px; height: 65px; }
+        .k-error-popup-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4rem; letter-spacing: 5px; color: #fff;
+        }
+        .k-error-popup-msg {
+            font-size: 1.25rem; color: rgba(255,255,255,.65);
+            font-weight: 500; text-align: center; line-height: 1.5;
+        }
+        .k-error-popup-hint {
+            font-size: .75rem; letter-spacing: 2px; color: rgba(255,255,255,.2);
+            text-transform: uppercase; margin-top: 10px;
+            animation: subFade 1.5s ease-in-out infinite;
+        }
+
         /* Page Footer */
         .k-footer {
             position: relative; z-index: 20;
@@ -501,6 +540,22 @@ export default function Kiosk({ companyName, companyLogo }) {
                     <h2 className="k-focus-title">SCANNER PAUSED</h2>
                     <p className="k-focus-sub">Klik di mana saja untuk mengaktifkan kembali</p>
                     <p className="k-focus-hint">Browser kehilangan fokus sistem</p>
+                </div>
+            )}
+
+            {/* Error Popup Overlay */}
+            {isError && (
+                <div className="k-error-popup">
+                    <div className="k-error-box">
+                        <div className="k-error-popup-icon">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth="3">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </div>
+                        <h2 className="k-error-popup-title">ABSENSI GAGAL</h2>
+                        <p className="k-error-popup-msg">{message}</p>
+                        <span className="k-error-popup-hint">Menutup otomatis...</span>
+                    </div>
                 </div>
             )}
 
@@ -583,8 +638,8 @@ export default function Kiosk({ companyName, companyLogo }) {
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
                                         </svg>
                                     </div>
-                                    <span className="k-tap-lbl" style={{color:'#ef4444'}}>Gagal</span>
-                                    <span className="k-tap-sub" style={{color:'rgba(239,68,68,.7)'}}>{message}</span>
+                                    <span className="k-tap-lbl">Gagal</span>
+                                    <span className="k-tap-sub">{message}</span>
                                 </>
                             )}
                         </div>

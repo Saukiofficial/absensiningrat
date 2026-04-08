@@ -19,18 +19,27 @@ class Employee extends Model
         'rfid_tag',
         'position',
         'department',
-        'base_salary', // <--- WAJIB DITAMBAHKAN
-        'photo',       // Pastikan ini juga ada untuk fitur foto
-        'is_active',   // Status aktif
-    ];
-
-    protected $casts = [
-        'is_active' => 'boolean',
-        'base_salary' => 'decimal:2',
+        'base_salary',
+        'leave_quota', // Sisa jatah cuti tahunan
+        'photo',
+        'is_active',
+        'can_work_on_holidays', // Izin absen di tanggal merah
+        'assigned_holidays', // Jadwal spesifik tanggal merah wajib masuk (array)
     ];
 
     /**
-     * Relasi: Karyawan terhubung ke akun User (untuk login).
+     * Konversi tipe data otomatis (Casting)
+     */
+    protected $casts = [
+        'is_active' => 'boolean',
+        'can_work_on_holidays' => 'boolean',
+        'assigned_holidays' => 'array', // Otomatis simpan/baca JSON sebagai Array
+        'base_salary' => 'decimal:2',
+        'leave_quota' => 'integer',
+    ];
+
+    /**
+     * Relasi: Karyawan milik 1 User (Opsional jika login terpisah)
      */
     public function user(): BelongsTo
     {
@@ -38,7 +47,7 @@ class Employee extends Model
     }
 
     /**
-     * Relasi: Karyawan wajib punya satu Shift aktif.
+     * Relasi: Karyawan memiliki 1 Shift Kerja
      */
     public function shift(): BelongsTo
     {
@@ -46,18 +55,18 @@ class Employee extends Model
     }
 
     /**
-     * Relasi: History scan mentah (Logs).
-     */
-    public function attendanceLogs(): HasMany
-    {
-        return $this->hasMany(AttendanceLog::class);
-    }
-
-    /**
-     * Relasi: Rekap absensi harian (Summaries).
+     * Relasi: Karyawan memiliki banyak riwayat absensi (Summary)
      */
     public function attendanceSummaries(): HasMany
     {
         return $this->hasMany(AttendanceSummary::class);
+    }
+
+    /**
+     * Relasi: Karyawan memiliki banyak riwayat izin/cuti
+     */
+    public function leaves(): HasMany
+    {
+        return $this->hasMany(Leave::class);
     }
 }
