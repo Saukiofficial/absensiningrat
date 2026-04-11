@@ -2,8 +2,7 @@ import { Head } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 import RfidScanner from '@/Components/RfidScanner';
 
-const COMPANY_LOGO = '/img/logo1.png';;
-
+const COMPANY_LOGO = '/img/logo1.png';
 
 export default function Kiosk({ companyName, companyLogo }) {
     const displayCompanyName = "NingratNet";
@@ -19,6 +18,32 @@ export default function Kiosk({ companyName, companyLogo }) {
     const [scanTime, setScanTime]           = useState('');
     const [isFocused, setIsFocused]         = useState(true);
 
+    // ==========================================
+    // FUNGSI SUARA AI (TEXT-TO-SPEECH)
+    // ==========================================
+    const speakMessage = (text) => {
+        if ('speechSynthesis' in window) {
+            // Hentikan suara yang sedang berjalan jika ada yang tap kartu beruntun cepat
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'id-ID'; // Set bahasa ke Indonesia
+            utterance.rate = 0.9;     // Kecepatan sedikit lambat agar natural
+            utterance.pitch = 1;
+
+            // Coba cari suara spesifik Indonesia
+            const voices = window.speechSynthesis.getVoices();
+            const indonesianVoice = voices.find(voice => voice.lang === 'id-ID' && voice.name.includes('Google'));
+            if (indonesianVoice) {
+                utterance.voice = indonesianVoice;
+            }
+
+            window.speechSynthesis.speak(utterance);
+        } else {
+            console.warn("Browser Anda tidak mendukung fitur suara (Text-to-Speech).");
+        }
+    };
+
     useEffect(() => {
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
         return () => clearInterval(timer);
@@ -29,6 +54,12 @@ export default function Kiosk({ companyName, companyLogo }) {
         const onBlur  = () => setIsFocused(false);
         window.addEventListener('focus', onFocus);
         window.addEventListener('blur',  onBlur);
+        
+        // Load voices awal agar tidak delay saat dipanggil pertama kali
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+        }
+
         return () => {
             window.removeEventListener('focus', onFocus);
             window.removeEventListener('blur',  onBlur);
@@ -43,12 +74,21 @@ export default function Kiosk({ companyName, companyLogo }) {
         setEmployeeCode(data.code || '');
         setScanType(data.type);
         setScanTime(data.time);
+
+        // PANGGIL SUARA SAAT BERHASIL
+        speakMessage(data.message);
+
         setTimeout(() => resetKiosk(), 5000);
     };
 
     const handleScanError = (error) => {
         setStatus('ERROR');
-        setMessage(error.message || 'Kartu tidak valid.');
+        const errorMsg = error.message || 'Kartu tidak valid.';
+        setMessage(errorMsg);
+
+        // PANGGIL SUARA SAAT GAGAL/ERROR
+        speakMessage(errorMsg);
+
         setTimeout(() => resetKiosk(), 3000);
     };
 
